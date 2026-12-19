@@ -1,4 +1,4 @@
-# cookiecutter-python-cli
+# py-cookie-cli
 
 A minimal Cookiecutter template for Python CLI applications built with `uv`, `uv_build`, and [Typer](https://typer.tiangolo.com/).
 
