@@ -39,6 +39,9 @@ def test_default_generation(cookies: Any) -> None:
     assert (result.project_path / "src" / "my_cli" / "__main__.py").is_file()
     assert (result.project_path / "tests" / "test_cli.py").is_file()
     assert (result.project_path / ".git").is_dir()
+    assert (result.project_path / ".git" / "HEAD").read_text(
+        encoding="utf-8"
+    ).strip() == "ref: refs/heads/dev"
     assert (result.project_path / ".git" / "hooks" / "pre-commit").is_file()
 
     pyproject = tomllib.loads(

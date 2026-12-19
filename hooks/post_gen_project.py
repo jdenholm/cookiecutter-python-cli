@@ -51,7 +51,7 @@ def main() -> None:
 
     env = _clean_env()
 
-    if not Path(".git").exists() and not _run_step(["git", "init"], env):
+    if not Path(".git").exists() and not _run_step(["git", "init", "-b", "dev"], env):
         return
 
     if not _run_step(["uv", "sync"], env):
