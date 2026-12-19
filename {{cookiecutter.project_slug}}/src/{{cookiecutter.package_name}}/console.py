@@ -1,3 +1,5 @@
+"""Rich console configuration and Nord theme for {{ cookiecutter.cli_name }}."""
+
 from rich.console import Console
 from rich.theme import Theme
 from typer import rich_utils

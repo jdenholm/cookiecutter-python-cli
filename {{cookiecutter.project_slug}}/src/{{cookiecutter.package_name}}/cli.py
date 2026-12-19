@@ -1,3 +1,5 @@
+"""Command-line interface for {{ cookiecutter.cli_name }}."""
+
 from typing import Annotated
 
 import typer
@@ -32,4 +34,5 @@ def hello(
 
 
 def main() -> None:
+    """Run the Typer application."""
     app()
