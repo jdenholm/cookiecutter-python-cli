@@ -1,0 +1,10 @@
+{
+  "project_name": "My CLI",
+  "project_slug": "{{ cookiecutter.project_name.lower().replace(' ', '-').replace('_', '-') }}",
+  "package_name": "{{ cookiecutter.project_slug.replace('-', '_') }}",
+  "cli_name": "{{ cookiecutter.project_slug }}",
+  "description": "A Python CLI built with Typer.",
+  "author_name": "Your Name",
+  "author_email": "you@example.com",
+  "python_version": "3.12"
+}
