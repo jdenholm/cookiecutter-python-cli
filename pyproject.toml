@@ -9,6 +9,8 @@ dependencies = []
 [dependency-groups]
 dev = [
     "cookiecutter>=2.7.1",
+    "mypy>=2.5.0",
+    "pre-commit>=4.7.0",
     "pytest>=9.2.0",
     "pytest-cookies>=0.7.0",
     "ruff>=0.17.8",
@@ -19,3 +21,13 @@ testpaths = ["tests"]
 
 [tool.ruff]
 extend-exclude = ["\\{\\{*\\}\\}"]
+
+[tool.ruff.lint]
+extend-select = ["D"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.mypy]
+python_version = "3.12"
+files = ["tests", "hooks"]
