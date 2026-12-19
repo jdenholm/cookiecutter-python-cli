@@ -1,7 +1,10 @@
+"""Template generation and smoke tests for cookiecutter-python-cli."""
+
 import os
 import subprocess
 import tomllib
 from pathlib import Path
+from typing import Any
 
 
 def _clean_env() -> dict[str, str]:
@@ -12,19 +15,21 @@ def _clean_env() -> dict[str, str]:
 
 def _assert_no_unrendered_jinja(project_path: Path) -> None:
     for path in project_path.rglob("*"):
-        if path.is_file() and ".venv" not in path.parts:
+        if path.is_file() and ".venv" not in path.parts and ".git" not in path.parts:
             content = path.read_text(encoding="utf-8")
             assert "{{" not in content, f"Unrendered '{{{{' in {path}"
             assert "}}" not in content, f"Unrendered '}}}}' in {path}"
 
 
-def test_default_generation(cookies) -> None:
+def test_default_generation(cookies: Any) -> None:
+    """Verify default project layout, numpy docstrings, and pre-commit setup."""
     result = cookies.bake()
 
     assert result.exit_code == 0
     assert result.exception is None
     assert result.project_path.name == "my-cli"
     assert (result.project_path / "pyproject.toml").is_file()
+    assert (result.project_path / ".pre-commit-config.yaml").is_file()
     assert (result.project_path / ".python-version").is_file()
     assert (result.project_path / ".gitignore").is_file()
     assert (result.project_path / "README.md").is_file()
@@ -33,11 +38,20 @@ def test_default_generation(cookies) -> None:
     assert (result.project_path / "src" / "my_cli" / "console.py").is_file()
     assert (result.project_path / "src" / "my_cli" / "__main__.py").is_file()
     assert (result.project_path / "tests" / "test_cli.py").is_file()
+    assert (result.project_path / ".git").is_dir()
+    assert (result.project_path / ".git" / "hooks" / "pre-commit").is_file()
+
+    pyproject = tomllib.loads(
+        (result.project_path / "pyproject.toml").read_text(encoding="utf-8")
+    )
+    assert pyproject["tool"]["ruff"]["lint"]["extend-select"] == ["D"]
+    assert pyproject["tool"]["ruff"]["lint"]["pydocstyle"]["convention"] == "numpy"
 
     _assert_no_unrendered_jinja(result.project_path)
 
 
-def test_custom_context(cookies) -> None:
+def test_custom_context(cookies: Any) -> None:
+    """Verify custom template variables render into paths and pyproject.toml."""
     result = cookies.bake(
         extra_context={
             "project_name": "Demo Tool",
@@ -46,6 +60,8 @@ def test_custom_context(cookies) -> None:
             "author_name": "Jane Doe",
             "author_email": "jane@example.com",
             "python_version": "3.12",
+            "docstring_style": "google",
+            "install_pre_commit": False,
         }
     )
 
@@ -53,6 +69,8 @@ def test_custom_context(cookies) -> None:
     assert result.exception is None
     assert result.project_path.name == "demo-tool"
     assert (result.project_path / "src" / "demo_tool" / "cli.py").is_file()
+    assert (result.project_path / ".pre-commit-config.yaml").is_file()
+    assert not (result.project_path / ".git").exists()
 
     pyproject = tomllib.loads(
         (result.project_path / "pyproject.toml").read_text(encoding="utf-8")
@@ -66,16 +84,24 @@ def test_custom_context(cookies) -> None:
     assert pyproject["project"]["dependencies"] == ["rich", "typer>=0.12"]
     assert pyproject["project"]["scripts"] == {"demotool": "demo_tool.cli:app"}
     assert pyproject["build-system"]["build-backend"] == "uv_build"
-    assert pyproject["dependency-groups"]["dev"] == ["mypy", "pytest>=8", "ruff"]
+    assert pyproject["dependency-groups"]["dev"] == [
+        "mypy",
+        "pre-commit",
+        "pytest>=8",
+        "ruff",
+    ]
     assert pyproject["tool"]["mypy"] == {
         "python_version": "3.12",
         "files": ["src", "tests"],
     }
+    assert pyproject["tool"]["ruff"]["lint"]["extend-select"] == ["D"]
+    assert pyproject["tool"]["ruff"]["lint"]["pydocstyle"]["convention"] == "google"
 
     _assert_no_unrendered_jinja(result.project_path)
 
 
-def test_generated_project_builds_and_runs(cookies) -> None:
+def test_generated_project_builds_and_runs(cookies: Any) -> None:
+    """Verify a baked project passes tests, CLI runs, lint, typing, and pre-commit."""
     result = cookies.bake(
         extra_context={
             "project_name": "Smoke CLI",
@@ -160,3 +186,15 @@ def test_generated_project_builds_and_runs(cookies) -> None:
         check=False,
     )
     assert mypy_run.returncode == 0, mypy_run.stdout + mypy_run.stderr
+
+    precommit_validate = subprocess.run(
+        ["uv", "run", "pre-commit", "validate-config"],
+        cwd=project_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert precommit_validate.returncode == 0, (
+        precommit_validate.stdout + precommit_validate.stderr
+    )
