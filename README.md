@@ -37,6 +37,8 @@ uv run pytest
 | `author_name` | `Your Name` | Author name in `pyproject.toml` |
 | `author_email` | `you@example.com` | Author email in `pyproject.toml` |
 | `python_version` | `3.12` | Minimum Python version and `.python-version` pin |
+| `docstring_style` | `numpy` | Ruff pydocstyle convention (`numpy`, `google`, or `pep257`) |
+| `install_pre_commit` | `true` | Run `git init`, `uv sync`, and `uv run pre-commit install` after generation |
 
 ## Developing This Template
 
@@ -51,5 +53,13 @@ Run checks and template tests:
 ```bash
 uv run ruff check .
 uv run ruff format --check .
+uv run mypy
 uv run pytest -v
+```
+
+Install and run pre-commit hooks:
+
+```bash
+uv run pre-commit install
+uv run pre-commit run --all-files
 ```
