@@ -3,6 +3,8 @@ name = "cookiecutter-python-cli"
 version = "0.1.0"
 description = "Cookiecutter template for Python CLI applications built with uv and Typer."
 readme = "README.md"
+license = "MIT-0"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = []
 

@@ -63,3 +63,7 @@ Install and run pre-commit hooks:
 uv run pre-commit install
 uv run pre-commit run --all-files
 ```
+
+## License
+
+This template is licensed under the [MIT No Attribution (MIT-0)](LICENSE) license.
